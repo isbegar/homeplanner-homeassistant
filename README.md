@@ -21,7 +21,7 @@ Se actualiza cada 5 minutos (y al instante tras cambiar la lista de la compra de
 2. Busca **Dietario** en HACS → Descargar → reinicia Home Assistant.
 3. En Dietario: **Familia → Integración con Home Assistant → Generar token** (solo lo ven los administradores).
 4. En Home Assistant: Ajustes → Dispositivos y servicios → **Añadir integración → Dietario**.
-   - URL: la de tu Dietario. Si Home Assistant está en la misma red, usa la interna (`http://192.168.68.27:3000`).
+   - URL: la de tu Dietario. Si Home Assistant está en la misma red, usa la interna (`http://192.168.1.50:3000`).
    - Token: el que acabas de generar.
 
 ### Instalación manual

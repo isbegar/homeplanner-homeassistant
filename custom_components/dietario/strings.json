@@ -4,7 +4,7 @@
       "user": {
         "title": "Conectar con Dietario",
         "description": "En Dietario ve a Familia → Integración con Home Assistant y genera un token.",
-        "data": { "url": "URL de Dietario (p. ej. http://192.168.68.27:3000)", "token": "Token" }
+        "data": { "url": "URL de Dietario (p. ej. http://192.168.1.50:3000)", "token": "Token" }
       },
       "reauth_confirm": {
         "title": "Token de Dietario",

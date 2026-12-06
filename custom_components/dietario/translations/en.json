@@ -5,7 +5,7 @@
         "title": "Connect to Dietario",
         "description": "In Dietario go to Family → Home Assistant integration and generate a token.",
         "data": {
-          "url": "Dietario URL (e.g. http://192.168.68.27:3000)",
+          "url": "Dietario URL (e.g. http://192.168.1.50:3000)",
           "token": "Token"
         }
       },
