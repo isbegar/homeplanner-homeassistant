@@ -1,4 +1,4 @@
-"""Alta de la integración desde la interfaz: URL de Dietario y token."""
+"""Alta de la integración desde la interfaz: URL de HomePlanner y token."""
 from __future__ import annotations
 
 from typing import Any
@@ -19,7 +19,7 @@ class DietarioConfigFlow(ConfigFlow, domain=DOMAIN):
         family = None
         try:
             data = await DietarioApi(async_get_clientsession(self.hass), url, token).summary()
-            family = data.get("family") or "Dietario"
+            family = data.get("family") or "HomePlanner"
         except DietarioAuthError:
             errors["base"] = "invalid_auth"
         except DietarioError:
@@ -42,6 +42,22 @@ class DietarioConfigFlow(ConfigFlow, domain=DOMAIN):
                     )
         schema = vol.Schema({vol.Required(CONF_URL): str, vol.Required(CONF_TOKEN): str})
         return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
+
+    async def async_step_reconfigure(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Cambia la URL o el token (p. ej. al cambiar de dominio) sin borrar la integración ni sus entidades."""
+        errors: dict[str, str] = {}
+        entry = self._get_reconfigure_entry()
+        if user_input is not None:
+            url = user_input[CONF_URL].strip().rstrip("/")
+            token = (user_input.get(CONF_TOKEN) or "").strip() or entry.data[CONF_TOKEN]
+            if not url.startswith(("http://", "https://")):
+                errors["base"] = "invalid_url"
+            else:
+                errors, _ = await self._validate(url, token)
+                if not errors:
+                    return self.async_update_reload_and_abort(entry, unique_id=url, data={CONF_URL: url, CONF_TOKEN: token})
+        schema = vol.Schema({vol.Required(CONF_URL, default=entry.data[CONF_URL]): str, vol.Optional(CONF_TOKEN): str})
+        return self.async_show_form(step_id="reconfigure", data_schema=schema, errors=errors)
 
     async def async_step_reauth(self, entry_data: dict[str, Any]) -> ConfigFlowResult:
         return await self.async_step_reauth_confirm()

@@ -1,4 +1,4 @@
-"""Integración de Home Assistant para Dietario (menús semanales y lista de la compra)."""
+"""Integración de Home Assistant para HomePlanner (menús semanales y lista de la compra)."""
 from __future__ import annotations
 
 from homeassistant.config_entries import ConfigEntry

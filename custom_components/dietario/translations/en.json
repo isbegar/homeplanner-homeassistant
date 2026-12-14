@@ -2,29 +2,38 @@
   "config": {
     "step": {
       "user": {
-        "title": "Connect to Dietario",
-        "description": "In Dietario go to Family → Home Assistant integration and generate a token.",
+        "title": "Connect to HomePlanner",
+        "description": "In HomePlanner go to Family → Home Assistant integration and generate a token.",
         "data": {
-          "url": "Dietario URL (e.g. http://192.168.1.50:3000)",
+          "url": "HomePlanner URL (e.g. http://192.168.1.50:3000)",
           "token": "Token"
         }
       },
       "reauth_confirm": {
-        "title": "Dietario token",
-        "description": "The token is no longer valid. Generate a new one in Dietario.",
+        "title": "HomePlanner token",
+        "description": "The token is no longer valid. Generate a new one in HomePlanner.",
         "data": {
+          "token": "Token"
+        }
+      },
+      "reconfigure": {
+        "title": "Change connection",
+        "description": "New HomePlanner URL. Leave the token empty to keep the current one.",
+        "data": {
+          "url": "HomePlanner URL",
           "token": "Token"
         }
       }
     },
     "error": {
-      "cannot_connect": "Could not connect to Dietario. Check the URL.",
+      "cannot_connect": "Could not connect to HomePlanner. Check the URL.",
       "invalid_auth": "Invalid token.",
       "invalid_url": "The URL must start with http:// or https://"
     },
     "abort": {
-      "already_configured": "This Dietario instance is already added.",
-      "reauth_successful": "Token updated."
+      "already_configured": "This HomePlanner instance is already added.",
+      "reauth_successful": "Token updated.",
+      "reconfigure_successful": "Connection updated."
     }
   },
   "entity": {
@@ -46,16 +55,34 @@
       },
       "shopping_pending": {
         "name": "Shopping pending"
+      },
+      "tasks_pending": {
+        "name": "Tasks pending today"
+      },
+      "tasks_done": {
+        "name": "Tasks done today"
       }
     },
     "calendar": {
       "meals": {
         "name": "Menu"
+      },
+      "tasks": {
+        "name": "Tasks"
+      },
+      "agenda": {
+        "name": "Agenda"
       }
     },
     "todo": {
       "shopping": {
         "name": "Shopping list"
+      },
+      "stock": {
+        "name": "At home"
+      },
+      "tasks": {
+        "name": "Household tasks"
       }
     }
   }

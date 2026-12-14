@@ -1,6 +1,6 @@
-# Dietario para Home Assistant
+# HomePlanner para Home Assistant
 
-Integración para ver en Home Assistant los menús de Dietario (web de menús semanales, repositorio privado) y usar su lista de la compra.
+Integración para ver en Home Assistant los menús de HomePlanner (web de menús semanales, repositorio privado) y usar la lista de la compra, lo que hay en casa, las tareas del hogar y los calendarios.
 
 ## Qué crea
 
@@ -10,18 +10,30 @@ Integración para ver en Home Assistant los menús de Dietario (web de menús se
 | `sensor` Comida / Cena de mañana | Igual, para mañana |
 | `sensor` Para preparar hoy (mañana) | Nº de tareas de preparación para mañana (atributo `texto` con el detalle) |
 | `sensor` Compra pendiente | Artículos sin marcar |
+| `sensor` Tareas pendientes / hechas hoy | Nº de tareas de casa (atributos `tareas`, `atrasadas`, `texto`) |
+| `todo` Tareas de casa | Las tareas de hoy y las atrasadas: marcar, desmarcar, cambiar fecha y añadir puntuales. No se borran desde HA |
+| `todo` En casa | El stock: añadir y borrar; marcar como completado = se ha acabado |
+| `calendar` Tareas | Tareas de casa, con las periódicas proyectadas |
+| `calendar` Agenda | Los calendarios importados en HomePlanner |
 | `calendar` Menú | Todas las comidas (14:00) y cenas (21:00) de la semana como eventos |
-| `todo` Lista de la compra | La lista de Dietario: añadir, marcar y borrar se sincroniza con la web |
+| `todo` Lista de la compra | La lista de HomePlanner: añadir, marcar y borrar se sincroniza con la web |
 
-Se actualiza cada 5 minutos (y al instante tras cambiar la lista de la compra desde Home Assistant).
+Se actualiza cada 5 minutos (y al instante tras cambiar una lista desde Home Assistant).
+
+Requiere que el servidor HomePlanner esté actualizado: actualízalo antes que la integración.
+
+## Actualizar o cambiar la URL
+
+- **Actualizar:** HACS → HomePlanner → ⋮ → *Volver a descargar* y reinicia Home Assistant. No hay que borrar la integración.
+- **Cambiar URL o token:** Ajustes → Dispositivos y servicios → HomePlanner → ⋮ → **Reconfigurar**.
 
 ## Instalación con HACS
 
 1. HACS → ⋮ → **Repositorios personalizados** → pega la URL de este repositorio, categoría **Integración** → Añadir.
-2. Busca **Dietario** en HACS → Descargar → reinicia Home Assistant.
-3. En Dietario: **Familia → Integración con Home Assistant → Generar token** (solo lo ven los administradores).
-4. En Home Assistant: Ajustes → Dispositivos y servicios → **Añadir integración → Dietario**.
-   - URL: la de tu Dietario. Si Home Assistant está en la misma red, usa la interna (`http://192.168.1.50:3000`).
+2. Busca **HomePlanner** en HACS → Descargar → reinicia Home Assistant.
+3. En HomePlanner: **Familia → Integración con Home Assistant → Generar token** (solo lo ven los administradores).
+4. En Home Assistant: Ajustes → Dispositivos y servicios → **Añadir integración → HomePlanner**.
+   - URL: la de tu HomePlanner. Si Home Assistant está en la misma red, usa la interna (`http://192.168.1.50:3000`).
    - Token: el que acabas de generar.
 
 ### Instalación manual
@@ -49,6 +61,10 @@ cards:
     initial_view: listWeek
   - type: todo-list
     entity: todo.dietario_lista_de_la_compra
+  - type: todo-list
+    entity: todo.dietario_tareas_de_casa
+  - type: todo-list
+    entity: todo.dietario_en_casa
 ```
 (Los nombres de entidad pueden variar según el nombre de tu familia: compruébalos en Ajustes → Entidades.)
 
@@ -56,7 +72,7 @@ cards:
 
 ```yaml
 automation:
-  - alias: Dietario - preparar para mañana
+  - alias: HomePlanner - preparar para mañana
     trigger:
       - platform: time
         at: "20:00:00"
@@ -71,10 +87,14 @@ automation:
           message: "{{ state_attr('sensor.dietario_para_preparar_hoy_manana', 'texto') }}"
 ```
 
+## Aviso de tareas pendientes
+
+No hace falta ninguna automatización: el servidor HomePlanner avisa a las 18:00 a quien tenga configurado **Cuenta → Avisos en el móvil**, si quedan tareas de hoy.
+
 ## Seguridad
 
-- El token da acceso a los menús y a la lista de la compra de **una familia** (no a cuentas ni contraseñas). Se puede revocar en Dietario.
-- Dietario guarda solo el hash del token. Si lo pierdes, genera otro (el anterior deja de valer).
+- El token da acceso a los menús, compra, stock, tareas y calendarios de **una familia** (no a cuentas ni contraseñas). Se puede revocar en HomePlanner.
+- HomePlanner guarda solo el hash del token. Si lo pierdes, genera otro (el anterior deja de valer).
 - Con HTTP en red local el token viaja sin cifrar dentro de tu LAN; si lo expones fuera, usa HTTPS.
 
 ## Logo

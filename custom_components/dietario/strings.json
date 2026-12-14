@@ -2,36 +2,88 @@
   "config": {
     "step": {
       "user": {
-        "title": "Conectar con Dietario",
-        "description": "En Dietario ve a Familia → Integración con Home Assistant y genera un token.",
-        "data": { "url": "URL de Dietario (p. ej. http://192.168.1.50:3000)", "token": "Token" }
+        "title": "Conectar con HomePlanner",
+        "description": "En HomePlanner ve a Familia → Integración con Home Assistant y genera un token.",
+        "data": {
+          "url": "URL de HomePlanner (p. ej. http://192.168.1.50:3000)",
+          "token": "Token"
+        }
       },
       "reauth_confirm": {
-        "title": "Token de Dietario",
-        "description": "El token ya no es válido. Genera uno nuevo en Dietario y pégalo aquí.",
-        "data": { "token": "Token" }
+        "title": "Token de HomePlanner",
+        "description": "El token ya no es válido. Genera uno nuevo en HomePlanner y pégalo aquí.",
+        "data": {
+          "token": "Token"
+        }
+      },
+      "reconfigure": {
+        "title": "Cambiar la conexión",
+        "description": "Nueva URL de HomePlanner. Deja el token vacío para mantener el actual.",
+        "data": {
+          "url": "URL de HomePlanner",
+          "token": "Token"
+        }
       }
     },
     "error": {
-      "cannot_connect": "No se pudo conectar con Dietario. Revisa la URL.",
+      "cannot_connect": "No se pudo conectar con HomePlanner. Revisa la URL.",
       "invalid_auth": "Token no válido.",
       "invalid_url": "La URL debe empezar por http:// o https://"
     },
     "abort": {
-      "already_configured": "Esta instancia de Dietario ya está añadida.",
-      "reauth_successful": "Token actualizado."
+      "already_configured": "Esta instancia de HomePlanner ya está añadida.",
+      "reauth_successful": "Token actualizado.",
+      "reconfigure_successful": "Conexión actualizada."
     }
   },
   "entity": {
     "sensor": {
-      "today_lunch": { "name": "Comida de hoy" },
-      "today_dinner": { "name": "Cena de hoy" },
-      "tomorrow_lunch": { "name": "Comida de mañana" },
-      "tomorrow_dinner": { "name": "Cena de mañana" },
-      "prep_tomorrow": { "name": "Para preparar hoy (mañana)" },
-      "shopping_pending": { "name": "Compra pendiente" }
+      "today_lunch": {
+        "name": "Comida de hoy"
+      },
+      "today_dinner": {
+        "name": "Cena de hoy"
+      },
+      "tomorrow_lunch": {
+        "name": "Comida de mañana"
+      },
+      "tomorrow_dinner": {
+        "name": "Cena de mañana"
+      },
+      "prep_tomorrow": {
+        "name": "Para preparar hoy (mañana)"
+      },
+      "shopping_pending": {
+        "name": "Compra pendiente"
+      },
+      "tasks_pending": {
+        "name": "Tareas pendientes hoy"
+      },
+      "tasks_done": {
+        "name": "Tareas hechas hoy"
+      }
     },
-    "calendar": { "meals": { "name": "Menú" } },
-    "todo": { "shopping": { "name": "Lista de la compra" } }
+    "calendar": {
+      "meals": {
+        "name": "Menú"
+      },
+      "tasks": {
+        "name": "Tareas"
+      },
+      "agenda": {
+        "name": "Agenda"
+      }
+    },
+    "todo": {
+      "shopping": {
+        "name": "Lista de la compra"
+      },
+      "stock": {
+        "name": "En casa"
+      },
+      "tasks": {
+        "name": "Tareas de casa"
+      }
+    }
   }
 }

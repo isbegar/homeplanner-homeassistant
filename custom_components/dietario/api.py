@@ -1,4 +1,4 @@
-"""Cliente de la API de Dietario (/ha-api/v1)."""
+"""Cliente de la API de HomePlanner (/ha-api/v1)."""
 from __future__ import annotations
 
 from typing import Any
@@ -57,6 +57,41 @@ class DietarioApi:
 
     async def shopping(self) -> list[dict[str, Any]]:
         return (await self._request("GET", "/shopping"))["items"]
+
+    async def tasks(self) -> dict[str, Any]:
+        return await self._request("GET", "/tasks")
+
+    async def task_calendar(self, start: str, end: str) -> list[dict[str, Any]]:
+        data = await self._request("GET", "/tasks/calendar", params={"from": start, "to": end})
+        return data["items"]
+
+    async def events(self, start: str, end: str) -> list[dict[str, Any]]:
+        data = await self._request("GET", "/events", params={"from": start, "to": end})
+        return data["events"]
+
+    async def add_task(self, title: str, due_on: str | None = None) -> dict[str, Any]:
+        body = {"title": title}
+        if due_on:
+            body["due_on"] = due_on
+        return await self._request("POST", "/tasks", json=body)
+
+    async def move_task(self, task_id: str, due_on: str) -> None:
+        await self._request("PATCH", f"/tasks/{task_id}", json={"due_on": due_on})
+
+    async def complete_task(self, task_id: str) -> None:
+        await self._request("POST", f"/tasks/{task_id}/done", json={})
+
+    async def reopen_task(self, task_id: str) -> None:
+        await self._request("POST", f"/tasks/{task_id}/undo", json={})
+
+    async def stock(self) -> list[dict[str, Any]]:
+        return (await self._request("GET", "/stock"))["items"]
+
+    async def add_stock(self, name: str) -> dict[str, Any]:
+        return await self._request("POST", "/stock", json={"name": name})
+
+    async def remove_stock(self, item_id: str) -> None:
+        await self._request("DELETE", f"/stock/{item_id}")
 
     async def add_item(self, name: str, qty: str = "") -> dict[str, Any]:
         return await self._request("POST", "/shopping", json={"name": name, "qty": qty})

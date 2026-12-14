@@ -1,4 +1,4 @@
-"""Constantes de la integración Dietario."""
+"""Constantes de la integración HomePlanner."""
 from datetime import timedelta
 
 DOMAIN = "dietario"

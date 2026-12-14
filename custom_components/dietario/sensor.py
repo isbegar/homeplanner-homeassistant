@@ -1,4 +1,4 @@
-"""Sensores: menú de hoy y mañana, preparación para mañana y artículos pendientes de la compra."""
+"""Sensores: menús, preparación para mañana, compra pendiente y tareas de hoy."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -37,6 +37,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
     entities: list[SensorEntity] = [DietarioMealSensor(coordinator, entry, d) for d in MEAL_SENSORS]
     entities.append(DietarioPrepSensor(coordinator, entry))
     entities.append(DietarioShoppingSensor(coordinator, entry))
+    entities.append(DietarioTasksSensor(coordinator, entry, "tasks_pending", "pending", "mdi:broom"))
+    entities.append(DietarioTasksSensor(coordinator, entry, "tasks_done", "done", "mdi:check-all"))
     async_add_entities(entities)
 
 
@@ -47,7 +49,7 @@ class _Base(CoordinatorEntity[DietarioCoordinator], SensorEntity):
         super().__init__(coordinator)
         self._attr_unique_id = f"{entry.entry_id}_{key}"
         self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, entry.entry_id)}, name=entry.title, manufacturer="Dietario", entry_type=DeviceEntryType.SERVICE
+            identifiers={(DOMAIN, entry.entry_id)}, name=entry.title, manufacturer="HomePlanner", entry_type=DeviceEntryType.SERVICE
         )
 
     @property
@@ -117,3 +119,36 @@ class DietarioShoppingSensor(_Base):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         return {"total": len(self.coordinator.data["items"])}
+
+
+def _task_line(task: dict[str, Any]) -> str:
+    extra = [x for x in (task.get("time"), task.get("assignee"), "atrasada" if task.get("overdue") else "") if x]
+    return f"{task['title']} ({', '.join(extra)})" if extra else task["title"]
+
+
+class DietarioTasksSensor(_Base):
+    """Número de tareas de casa de hoy (pendientes o hechas)."""
+
+    _attr_native_unit_of_measurement = "tareas"
+
+    def __init__(self, coordinator: DietarioCoordinator, entry: ConfigEntry, key: str, group: str, icon: str) -> None:
+        super().__init__(coordinator, entry, key)
+        self._attr_translation_key = key
+        self._attr_icon = icon
+        self._group = group
+
+    @property
+    def _tasks(self) -> list[dict[str, Any]]:
+        return self.coordinator.data["tasks"][self._group]
+
+    @property
+    def native_value(self) -> int:
+        return len(self._tasks)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return {
+            "tareas": self._tasks,
+            "atrasadas": sum(1 for t in self._tasks if t.get("overdue")),
+            "texto": "\n".join(_task_line(t) for t in self._tasks),
+        }

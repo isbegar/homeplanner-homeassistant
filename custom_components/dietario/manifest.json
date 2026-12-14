@@ -1,6 +1,6 @@
 {
   "domain": "dietario",
-  "name": "Dietario",
+  "name": "HomePlanner",
   "codeowners": ["@isbegar"],
   "config_flow": true,
   "documentation": "https://github.com/isbegar/dietario-homeassistant",
@@ -8,5 +8,5 @@
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "requirements": [],
-  "version": "1.0.0"
+  "version": "1.1.0"
 }

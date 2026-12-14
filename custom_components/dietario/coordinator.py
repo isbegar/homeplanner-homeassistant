@@ -1,4 +1,4 @@
-"""Coordinador de datos de Dietario."""
+"""Coordinador de datos de HomePlanner."""
 from __future__ import annotations
 
 import logging
@@ -15,7 +15,7 @@ _LOGGER = logging.getLogger(__name__)
 
 
 class DietarioCoordinator(DataUpdateCoordinator[dict[str, Any]]):
-    """Descarga el resumen y la lista de la compra cada pocos minutos."""
+    """Descarga el resumen, la compra, el stock y las tareas de hoy cada pocos minutos."""
 
     def __init__(self, hass: HomeAssistant, api: DietarioApi, name: str) -> None:
         super().__init__(hass, _LOGGER, name=f"{DOMAIN} {name}", update_interval=SCAN_INTERVAL)
@@ -25,8 +25,10 @@ class DietarioCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         try:
             summary = await self.api.summary()
             items = await self.api.shopping()
+            stock = await self.api.stock()
+            tasks = await self.api.tasks()
         except DietarioAuthError as err:
             raise ConfigEntryAuthFailed(str(err)) from err
         except DietarioError as err:
             raise UpdateFailed(str(err)) from err
-        return {"summary": summary, "items": items}
+        return {"summary": summary, "items": items, "stock": stock, "tasks": tasks}
