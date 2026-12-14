@@ -11,13 +11,13 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, SLOT_NAMES, SLOT_TIMES
-from .coordinator import DietarioCoordinator
+from .coordinator import HomePlannerCoordinator
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
     coordinator = hass.data[DOMAIN][entry.entry_id]
     async_add_entities(
-        [DietarioCalendar(coordinator, entry), DietarioTasksCalendar(coordinator, entry), DietarioAgendaCalendar(coordinator, entry)]
+        [HomePlannerCalendar(coordinator, entry), HomePlannerTasksCalendar(coordinator, entry), HomePlannerAgendaCalendar(coordinator, entry)]
     )
 
 
@@ -36,12 +36,12 @@ def _to_event(meal: dict) -> CalendarEvent:
     )
 
 
-class DietarioCalendar(CalendarEntity):
+class HomePlannerCalendar(CalendarEntity):
     _attr_has_entity_name = True
     _attr_translation_key = "meals"
     _attr_icon = "mdi:silverware-fork-knife"
 
-    def __init__(self, coordinator: DietarioCoordinator, entry: ConfigEntry) -> None:
+    def __init__(self, coordinator: HomePlannerCoordinator, entry: ConfigEntry) -> None:
         self._coordinator = coordinator
         self._attr_unique_id = f"{entry.entry_id}_calendar"
         self._attr_device_info = DeviceInfo(
@@ -98,12 +98,12 @@ def _ends(event: CalendarEvent) -> datetime:
     return event.end if isinstance(event.end, datetime) else dt_util.start_of_local_day(event.end)
 
 
-class _RangeCalendar(DietarioCalendar):
+class _RangeCalendar(HomePlannerCalendar):
     """Base de los calendarios que piden sus eventos por rango de fechas (máx. 92 días)."""
 
     key = ""
 
-    def __init__(self, coordinator: DietarioCoordinator, entry: ConfigEntry) -> None:
+    def __init__(self, coordinator: HomePlannerCoordinator, entry: ConfigEntry) -> None:
         super().__init__(coordinator, entry)
         self._attr_unique_id = f"{entry.entry_id}_{self.key}"
 
@@ -123,7 +123,7 @@ class _RangeCalendar(DietarioCalendar):
         return [e for e in events if _ends(e) > start_date and _begins(e) < end_date]
 
 
-class DietarioTasksCalendar(_RangeCalendar):
+class HomePlannerTasksCalendar(_RangeCalendar):
     _attr_translation_key = "tasks"
     _attr_icon = "mdi:broom"
     key = "tasks_calendar"
@@ -133,7 +133,7 @@ class DietarioTasksCalendar(_RangeCalendar):
         return [_task_event(t) for t in items]
 
 
-class DietarioAgendaCalendar(_RangeCalendar):
+class HomePlannerAgendaCalendar(_RangeCalendar):
     _attr_translation_key = "agenda"
     _attr_icon = "mdi:calendar-account"
     key = "agenda"

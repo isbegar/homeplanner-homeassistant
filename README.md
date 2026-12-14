@@ -38,7 +38,7 @@ Requiere que el servidor HomePlanner esté actualizado: actualízalo antes que l
 
 ### Instalación manual
 
-Copia la carpeta `custom_components/dietario` a `/config/custom_components/` y reinicia.
+Copia la carpeta `custom_components/homeplanner` a `/config/custom_components/` y reinicia.
 
 ## Panel de ejemplo (Lovelace)
 
@@ -48,23 +48,23 @@ cards:
   - type: entities
     title: 🍽️ Hoy
     entities:
-      - entity: sensor.dietario_comida_de_hoy
-      - entity: sensor.dietario_cena_de_hoy
-      - entity: sensor.dietario_para_preparar_hoy_manana
+      - entity: sensor.homeplanner_comida_de_hoy
+      - entity: sensor.homeplanner_cena_de_hoy
+      - entity: sensor.homeplanner_para_preparar_hoy_manana
   - type: markdown
     title: 🕒 Preparar hoy para mañana
     content: >
-      {{ state_attr('sensor.dietario_para_preparar_hoy_manana', 'texto') or 'Nada que preparar 🎉' }}
+      {{ state_attr('sensor.homeplanner_para_preparar_hoy_manana', 'texto') or 'Nada que preparar 🎉' }}
   - type: calendar
     entities:
-      - calendar.dietario_menu
+      - calendar.homeplanner_menu
     initial_view: listWeek
   - type: todo-list
-    entity: todo.dietario_lista_de_la_compra
+    entity: todo.homeplanner_lista_de_la_compra
   - type: todo-list
-    entity: todo.dietario_tareas_de_casa
+    entity: todo.homeplanner_tareas_de_casa
   - type: todo-list
-    entity: todo.dietario_en_casa
+    entity: todo.homeplanner_en_casa
 ```
 (Los nombres de entidad pueden variar según el nombre de tu familia: compruébalos en Ajustes → Entidades.)
 
@@ -78,13 +78,13 @@ automation:
         at: "20:00:00"
     condition:
       - condition: numeric_state
-        entity_id: sensor.dietario_para_preparar_hoy_manana
+        entity_id: sensor.homeplanner_para_preparar_hoy_manana
         above: 0
     action:
       - service: notify.mobile_app_tu_movil
         data:
           title: "Mañana: déjalo preparado"
-          message: "{{ state_attr('sensor.dietario_para_preparar_hoy_manana', 'texto') }}"
+          message: "{{ state_attr('sensor.homeplanner_para_preparar_hoy_manana', 'texto') }}"
 ```
 
 ## Aviso de tareas pendientes
@@ -99,4 +99,4 @@ No hace falta ninguna automatización: el servidor HomePlanner avisa a las 18:00
 
 ## Logo
 
-El icono y el logo están en `custom_components/dietario/brand/` (Home Assistant 2026.3+ los muestra en HACS y en la lista de integraciones).
+El icono y el logo están en `custom_components/homeplanner/brand/` (Home Assistant 2026.3+ los muestra en HACS y en la lista de integraciones).

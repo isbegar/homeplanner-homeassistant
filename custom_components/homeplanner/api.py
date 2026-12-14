@@ -6,19 +6,19 @@ from typing import Any
 import aiohttp
 
 
-class DietarioError(Exception):
+class HomePlannerError(Exception):
     """Error genérico de la API."""
 
 
-class DietarioAuthError(DietarioError):
+class HomePlannerAuthError(HomePlannerError):
     """Token rechazado."""
 
 
-class DietarioConnectionError(DietarioError):
+class HomePlannerConnectionError(HomePlannerError):
     """No se pudo conectar."""
 
 
-class DietarioApi:
+class HomePlannerApi:
     def __init__(self, session: aiohttp.ClientSession, url: str, token: str) -> None:
         self._session = session
         self._base = url.rstrip("/") + "/ha-api/v1"
@@ -34,19 +34,19 @@ class DietarioApi:
                 **kwargs,
             ) as resp:
                 if resp.status in (401, 403):
-                    raise DietarioAuthError("Token no válido")
+                    raise HomePlannerAuthError("Token no válido")
                 if resp.status >= 400:
                     try:
                         data = await resp.json()
                         msg = data.get("error", resp.reason)
                     except Exception:  # noqa: BLE001
                         msg = resp.reason
-                    raise DietarioError(f"{resp.status}: {msg}")
+                    raise HomePlannerError(f"{resp.status}: {msg}")
                 return await resp.json()
         except aiohttp.ClientError as err:
-            raise DietarioConnectionError(str(err)) from err
+            raise HomePlannerConnectionError(str(err)) from err
         except TimeoutError as err:
-            raise DietarioConnectionError("Tiempo de espera agotado") from err
+            raise HomePlannerConnectionError("Tiempo de espera agotado") from err
 
     async def summary(self) -> dict[str, Any]:
         return await self._request("GET", "/summary")

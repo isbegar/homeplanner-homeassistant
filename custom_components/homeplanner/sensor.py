@@ -12,7 +12,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN, SLOT_DINNER, SLOT_LUNCH
-from .coordinator import DietarioCoordinator
+from .coordinator import HomePlannerCoordinator
 
 
 def _meal(day: str, slot: str) -> Callable[[dict[str, Any]], dict[str, Any] | None]:
@@ -20,32 +20,32 @@ def _meal(day: str, slot: str) -> Callable[[dict[str, Any]], dict[str, Any] | No
 
 
 @dataclass(frozen=True, kw_only=True)
-class DietarioSensorDescription(SensorEntityDescription):
+class HomePlannerSensorDescription(SensorEntityDescription):
     meal: Callable[[dict[str, Any]], dict[str, Any] | None] | None = None
 
 
 MEAL_SENSORS = (
-    DietarioSensorDescription(key="today_lunch", translation_key="today_lunch", icon="mdi:food", meal=_meal("today", SLOT_LUNCH)),
-    DietarioSensorDescription(key="today_dinner", translation_key="today_dinner", icon="mdi:food-variant", meal=_meal("today", SLOT_DINNER)),
-    DietarioSensorDescription(key="tomorrow_lunch", translation_key="tomorrow_lunch", icon="mdi:food", meal=_meal("tomorrow", SLOT_LUNCH)),
-    DietarioSensorDescription(key="tomorrow_dinner", translation_key="tomorrow_dinner", icon="mdi:food-variant", meal=_meal("tomorrow", SLOT_DINNER)),
+    HomePlannerSensorDescription(key="today_lunch", translation_key="today_lunch", icon="mdi:food", meal=_meal("today", SLOT_LUNCH)),
+    HomePlannerSensorDescription(key="today_dinner", translation_key="today_dinner", icon="mdi:food-variant", meal=_meal("today", SLOT_DINNER)),
+    HomePlannerSensorDescription(key="tomorrow_lunch", translation_key="tomorrow_lunch", icon="mdi:food", meal=_meal("tomorrow", SLOT_LUNCH)),
+    HomePlannerSensorDescription(key="tomorrow_dinner", translation_key="tomorrow_dinner", icon="mdi:food-variant", meal=_meal("tomorrow", SLOT_DINNER)),
 )
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
-    coordinator: DietarioCoordinator = hass.data[DOMAIN][entry.entry_id]
-    entities: list[SensorEntity] = [DietarioMealSensor(coordinator, entry, d) for d in MEAL_SENSORS]
-    entities.append(DietarioPrepSensor(coordinator, entry))
-    entities.append(DietarioShoppingSensor(coordinator, entry))
-    entities.append(DietarioTasksSensor(coordinator, entry, "tasks_pending", "pending", "mdi:broom"))
-    entities.append(DietarioTasksSensor(coordinator, entry, "tasks_done", "done", "mdi:check-all"))
+    coordinator: HomePlannerCoordinator = hass.data[DOMAIN][entry.entry_id]
+    entities: list[SensorEntity] = [HomePlannerMealSensor(coordinator, entry, d) for d in MEAL_SENSORS]
+    entities.append(HomePlannerPrepSensor(coordinator, entry))
+    entities.append(HomePlannerShoppingSensor(coordinator, entry))
+    entities.append(HomePlannerTasksSensor(coordinator, entry, "tasks_pending", "pending", "mdi:broom"))
+    entities.append(HomePlannerTasksSensor(coordinator, entry, "tasks_done", "done", "mdi:check-all"))
     async_add_entities(entities)
 
 
-class _Base(CoordinatorEntity[DietarioCoordinator], SensorEntity):
+class _Base(CoordinatorEntity[HomePlannerCoordinator], SensorEntity):
     _attr_has_entity_name = True
 
-    def __init__(self, coordinator: DietarioCoordinator, entry: ConfigEntry, key: str) -> None:
+    def __init__(self, coordinator: HomePlannerCoordinator, entry: ConfigEntry, key: str) -> None:
         super().__init__(coordinator)
         self._attr_unique_id = f"{entry.entry_id}_{key}"
         self._attr_device_info = DeviceInfo(
@@ -57,10 +57,10 @@ class _Base(CoordinatorEntity[DietarioCoordinator], SensorEntity):
         return self.coordinator.data["summary"]
 
 
-class DietarioMealSensor(_Base):
-    entity_description: DietarioSensorDescription
+class HomePlannerMealSensor(_Base):
+    entity_description: HomePlannerSensorDescription
 
-    def __init__(self, coordinator: DietarioCoordinator, entry: ConfigEntry, description: DietarioSensorDescription) -> None:
+    def __init__(self, coordinator: HomePlannerCoordinator, entry: ConfigEntry, description: HomePlannerSensorDescription) -> None:
         super().__init__(coordinator, entry, description.key)
         self.entity_description = description
 
@@ -84,11 +84,11 @@ class DietarioMealSensor(_Base):
         }
 
 
-class DietarioPrepSensor(_Base):
+class HomePlannerPrepSensor(_Base):
     _attr_translation_key = "prep_tomorrow"
     _attr_icon = "mdi:clock-check-outline"
 
-    def __init__(self, coordinator: DietarioCoordinator, entry: ConfigEntry) -> None:
+    def __init__(self, coordinator: HomePlannerCoordinator, entry: ConfigEntry) -> None:
         super().__init__(coordinator, entry, "prep_tomorrow")
 
     @property
@@ -104,12 +104,12 @@ class DietarioPrepSensor(_Base):
         }
 
 
-class DietarioShoppingSensor(_Base):
+class HomePlannerShoppingSensor(_Base):
     _attr_translation_key = "shopping_pending"
     _attr_icon = "mdi:cart"
     _attr_native_unit_of_measurement = "artículos"
 
-    def __init__(self, coordinator: DietarioCoordinator, entry: ConfigEntry) -> None:
+    def __init__(self, coordinator: HomePlannerCoordinator, entry: ConfigEntry) -> None:
         super().__init__(coordinator, entry, "shopping_pending")
 
     @property
@@ -126,12 +126,12 @@ def _task_line(task: dict[str, Any]) -> str:
     return f"{task['title']} ({', '.join(extra)})" if extra else task["title"]
 
 
-class DietarioTasksSensor(_Base):
+class HomePlannerTasksSensor(_Base):
     """Número de tareas de casa de hoy (pendientes o hechas)."""
 
     _attr_native_unit_of_measurement = "tareas"
 
-    def __init__(self, coordinator: DietarioCoordinator, entry: ConfigEntry, key: str, group: str, icon: str) -> None:
+    def __init__(self, coordinator: HomePlannerCoordinator, entry: ConfigEntry, key: str, group: str, icon: str) -> None:
         super().__init__(coordinator, entry, key)
         self._attr_translation_key = key
         self._attr_icon = icon

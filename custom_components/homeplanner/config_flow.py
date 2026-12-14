@@ -7,22 +7,22 @@ import voluptuous as vol
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-from .api import DietarioApi, DietarioAuthError, DietarioError
+from .api import HomePlannerApi, HomePlannerAuthError, HomePlannerError
 from .const import CONF_TOKEN, CONF_URL, DOMAIN
 
 
-class DietarioConfigFlow(ConfigFlow, domain=DOMAIN):
+class HomePlannerConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
     async def _validate(self, url: str, token: str) -> tuple[dict[str, str], str | None]:
         errors: dict[str, str] = {}
         family = None
         try:
-            data = await DietarioApi(async_get_clientsession(self.hass), url, token).summary()
+            data = await HomePlannerApi(async_get_clientsession(self.hass), url, token).summary()
             family = data.get("family") or "HomePlanner"
-        except DietarioAuthError:
+        except HomePlannerAuthError:
             errors["base"] = "invalid_auth"
-        except DietarioError:
+        except HomePlannerError:
             errors["base"] = "cannot_connect"
         return errors, family
 

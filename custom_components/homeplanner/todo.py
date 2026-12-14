@@ -11,22 +11,22 @@ from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .api import DietarioError
+from .api import HomePlannerError
 from .const import DOMAIN
-from .coordinator import DietarioCoordinator
+from .coordinator import HomePlannerCoordinator
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
     coordinator = hass.data[DOMAIN][entry.entry_id]
     async_add_entities(
-        [DietarioShoppingList(coordinator, entry), DietarioStockList(coordinator, entry), DietarioTasksList(coordinator, entry)]
+        [HomePlannerShoppingList(coordinator, entry), HomePlannerStockList(coordinator, entry), HomePlannerTasksList(coordinator, entry)]
     )
 
 
-class _BaseList(CoordinatorEntity[DietarioCoordinator], TodoListEntity):
+class _BaseList(CoordinatorEntity[HomePlannerCoordinator], TodoListEntity):
     _attr_has_entity_name = True
 
-    def __init__(self, coordinator: DietarioCoordinator, entry: ConfigEntry, key: str) -> None:
+    def __init__(self, coordinator: HomePlannerCoordinator, entry: ConfigEntry, key: str) -> None:
         super().__init__(coordinator)
         self._attr_unique_id = f"{entry.entry_id}_{key}"
         self._attr_device_info = DeviceInfo(
@@ -36,12 +36,12 @@ class _BaseList(CoordinatorEntity[DietarioCoordinator], TodoListEntity):
     async def _run(self, coro) -> None:
         try:
             await coro
-        except DietarioError as err:
+        except HomePlannerError as err:
             raise HomeAssistantError(f"HomePlanner: {err}") from err
         await self.coordinator.async_request_refresh()
 
 
-class DietarioShoppingList(_BaseList):
+class HomePlannerShoppingList(_BaseList):
     _attr_translation_key = "shopping"
     _attr_icon = "mdi:cart"
     _attr_supported_features = (
@@ -50,7 +50,7 @@ class DietarioShoppingList(_BaseList):
         | TodoListEntityFeature.DELETE_TODO_ITEM
     )
 
-    def __init__(self, coordinator: DietarioCoordinator, entry: ConfigEntry) -> None:
+    def __init__(self, coordinator: HomePlannerCoordinator, entry: ConfigEntry) -> None:
         super().__init__(coordinator, entry, "shopping")
 
     @property
@@ -76,12 +76,12 @@ class DietarioShoppingList(_BaseList):
         for uid in uids:
             try:
                 await self.coordinator.api.remove_item(uid)
-            except DietarioError as err:
+            except HomePlannerError as err:
                 raise HomeAssistantError(f"HomePlanner: {err}") from err
         await self.coordinator.async_request_refresh()
 
 
-class DietarioStockList(_BaseList):
+class HomePlannerStockList(_BaseList):
     """Lo que hay en casa. Marcar un artículo como completado significa que se ha acabado."""
 
     _attr_translation_key = "stock"
@@ -92,7 +92,7 @@ class DietarioStockList(_BaseList):
         | TodoListEntityFeature.DELETE_TODO_ITEM
     )
 
-    def __init__(self, coordinator: DietarioCoordinator, entry: ConfigEntry) -> None:
+    def __init__(self, coordinator: HomePlannerCoordinator, entry: ConfigEntry) -> None:
         super().__init__(coordinator, entry, "stock")
 
     @property
@@ -123,7 +123,7 @@ class DietarioStockList(_BaseList):
             await self._run(self.coordinator.api.remove_stock(uid))
 
 
-class DietarioTasksList(_BaseList):
+class HomePlannerTasksList(_BaseList):
     """Tareas de casa de hoy. No se pueden borrar desde aquí: borrar una periódica eliminaría toda la serie."""
 
     _attr_translation_key = "tasks"
@@ -134,7 +134,7 @@ class DietarioTasksList(_BaseList):
         | TodoListEntityFeature.SET_DUE_DATE_ON_ITEM
     )
 
-    def __init__(self, coordinator: DietarioCoordinator, entry: ConfigEntry) -> None:
+    def __init__(self, coordinator: HomePlannerCoordinator, entry: ConfigEntry) -> None:
         super().__init__(coordinator, entry, "tasks")
 
     @property

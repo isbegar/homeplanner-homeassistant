@@ -1,7 +1,7 @@
 """Constantes de la integración HomePlanner."""
 from datetime import timedelta
 
-DOMAIN = "dietario"
+DOMAIN = "homeplanner"
 PLATFORMS = ["sensor", "calendar", "todo"]
 SCAN_INTERVAL = timedelta(minutes=5)
 
